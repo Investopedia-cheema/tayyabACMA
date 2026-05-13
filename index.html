@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSX Sector Intelligence | Institutional-Grade Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c10;
+  --bg2: #0d1117;
+  --bg3: #111820;
+  --bg4: #161e28;
+  --border: #1e2d3d;
+  --border2: #253347;
+  --text: #c9d1d9;
+  --text2: #8b949e;
+  --text3: #6e7681;
+  --accent: #00d4aa;
+  --accent2: #00a87f;
+  --gold: #f0b429;
+  --red: #ff4757;
+  --green: #00d4aa;
+  --blue: #58a6ff;
+  --purple: #bc8cff;
+  --orange: #ffa657;
+  --white: #e6edf3;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-sans: 'IBM Plex Sans', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* HEADER */
+#header {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  background: rgba(8,12,16,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header-left { display:flex; align-items:center; gap:16px; }
+.logo { font-family: var(--font-mono); font-size:14px; font-weight:600; color:var(--accent); letter-spacing:0.05em; }
+.logo span { color: var(--text2); font-weight:300; }
+.header-tag { font-family:var(--font-mono); font-size:10px; color:var(--text3); background:var(--bg3); border:1px solid var(--border); padding:2px 8px; border-radius:2px; }
+.header-right { display:flex; align-items:center; gap:8px; }
+.live-indicator { display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:10px; color:var(--text2); }
+.live-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.header-stat { font-family:var(--font-mono); font-size:11px; color:var(--text2); padding:4px 10px; border:1px solid var(--border); border-radius:2px; }
+.header-stat span { color:var(--accent); }
+
+/* NAV TABS */
+#nav {
+  position: fixed; top:52px; left:0; right:0; z-index:99;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display:flex; gap:0; overflow-x:auto; padding: 0 24px;
+}
+.nav-tab {
+  font-family:var(--font-mono); font-size:11px; font-weight:500;
+  color:var(--text3); padding:12px 16px; cursor:pointer;
+  border-bottom:2px solid transparent; white-space:nowrap;
+  transition: all 0.2s; text-transform:uppercase; letter-spacing:0.08em;
+}
+.nav-tab:hover { color:var(--text); }
+.nav-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* MAIN LAYOUT */
+#main { margin-top: 100px; padding: 24px; }
+
+/* SECTIONS */
+.section { display:none; }
+.section.active { display:block; }
+
+/* GRID */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:16px; }
+
+/* CARD */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 20px;
+}
+.card-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);
+}
+.card-title { font-family:var(--font-mono); font-size:11px; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:0.1em; }
+.card-badge { font-family:var(--font-mono); font-size:9px; padding:2px 6px; border-radius:2px; font-weight:500; }
+.badge-green { background:rgba(0,212,170,0.12); color:var(--green); border:1px solid rgba(0,212,170,0.3); }
+.badge-red { background:rgba(255,71,87,0.12); color:var(--red); border:1px solid rgba(255,71,87,0.3); }
+.badge-gold { background:rgba(240,180,41,0.12); color:var(--gold); border:1px solid rgba(240,180,41,0.3); }
+.badge-blue { background:rgba(88,166,255,0.12); color:var(--blue); border:1px solid rgba(88,166,255,0.3); }
+.badge-purple { background:rgba(188,140,255,0.12); color:var(--purple); border:1px solid rgba(188,140,255,0.3); }
+
+/* KPI */
+.kpi-value { font-family:var(--font-mono); font-size:28px; font-weight:600; color:var(--white); line-height:1; margin-bottom:4px; }
+.kpi-label { font-size:11px; color:var(--text3); margin-bottom:8px; }
+.kpi-delta { font-family:var(--font-mono); font-size:11px; }
+.kpi-delta.pos { color:var(--green); }
+.kpi-delta.neg { color:var(--red); }
+
+/* TABLE */
+.data-table { width:100%; border-collapse:collapse; }
+.data-table th {
+  font-family:var(--font-mono); font-size:9px; font-weight:600; color:var(--text3);
+  text-transform:uppercase; letter-spacing:0.1em; padding:8px 10px; text-align:left;
+  border-bottom:1px solid var(--border); white-space:nowrap;
+}
+.data-table th.r { text-align:right; }
+.data-table td {
+  padding:9px 10px; border-bottom:1px solid rgba(30,45,61,0.5);
+  font-size:12px; color:var(--text);
+}
+.data-table td.r { text-align:right; font-family:var(--font-mono); }
+.data-table td.mono { font-family:var(--font-mono); }
+.data-table tr:hover td { background:rgba(255,255,255,0.02); }
+.data-table tr:last-child td { border-bottom:none; }
+.ticker-cell { font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--accent); }
+
+/* RATING BADGES */
+.rating {
+  font-family:var(--font-mono); font-size:9px; font-weight:600;
+  padding:2px 7px; border-radius:2px; white-space:nowrap;
+}
+.r-sb { background:rgba(0,212,170,0.2); color:#00d4aa; border:1px solid rgba(0,212,170,0.4); }
+.r-b  { background:rgba(88,166,255,0.15); color:#58a6ff; border:1px solid rgba(88,166,255,0.3); }
+.r-h  { background:rgba(139,148,158,0.15); color:#8b949e; border:1px solid rgba(139,148,158,0.3); }
+.r-s  { background:rgba(255,71,87,0.15); color:#ff4757; border:1px solid rgba(255,71,87,0.3); }
+.r-a  { background:rgba(255,71,87,0.25); color:#ff6b6b; border:1px solid rgba(255,71,87,0.4); }
+.r-sp { background:rgba(240,180,41,0.15); color:#f0b429; border:1px solid rgba(240,180,41,0.3); }
+
+/* RISK GRADE */
+.risk { font-family:var(--font-mono); font-size:10px; font-weight:600; padding:2px 6px; border-radius:2px; }
+.risk-A  { background:rgba(0,212,170,0.15); color:var(--green); }
+.risk-B  { background:rgba(88,166,255,0.12); color:var(--blue); }
+.risk-C  { background:rgba(240,180,41,0.12); color:var(--gold); }
+.risk-D  { background:rgba(255,71,87,0.12); color:var(--red); }
+
+/* PROGRESS BARS */
+.prog-bar { height:4px; background:var(--bg3); border-radius:2px; overflow:hidden; margin-top:6px; }
+.prog-fill { height:100%; border-radius:2px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition:width 0.8s ease; }
+
+/* SECTOR WEIGHT BARS */
+.sector-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.sector-row:last-child { margin-bottom:0; }
+.sector-name { font-size:11px; color:var(--text2); width:160px; flex-shrink:0; }
+.sector-bar-wrap { flex:1; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+.sector-bar { height:100%; border-radius:3px; }
+.sector-pct { font-family:var(--font-mono); font-size:11px; color:var(--text2); width:40px; text-align:right; }
+
+/* MACRO TABLE */
+.macro-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(30,45,61,0.5); }
+.macro-row:last-child { border-bottom:none; }
+.macro-indicator { font-size:12px; color:var(--text); flex:1; }
+.macro-value { font-family:var(--font-mono); font-size:12px; color:var(--white); font-weight:600; width:120px; }
+.macro-trend { font-size:11px; width:100px; }
+.macro-impact { font-size:11px; color:var(--text2); flex:1; }
+
+/* FILTER BAR */
+.filter-bar {
+  display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center;
+  background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:12px 16px;
+}
+.filter-label { font-family:var(--font-mono); font-size:10px; color:var(--text3); text-transform:uppercase; margin-right:4px; }
+select, input[type=text], input[type=range] {
+  background:var(--bg3); border:1px solid var(--border2); color:var(--text);
+  font-family:var(--font-mono); font-size:11px; padding:5px 10px; border-radius:3px;
+  outline:none; cursor:pointer;
+}
+select:hover, input[type=text]:hover { border-color:var(--border2); }
+select:focus, input[type=text]:focus { border-color:var(--accent); }
+.filter-sep { width:1px; height:20px; background:var(--border); margin:0 4px; }
+.reset-btn {
+  background:var(--bg3); border:1px solid var(--border2); color:var(--text2);
+  font-family:var(--font-mono); font-size:10px; padding:5px 12px; border-radius:3px;
+  cursor:pointer; text-transform:uppercase; letter-spacing:0.05em;
+}
+.reset-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* SEARCH */
+.search-wrap { position:relative; flex:1; min-width:200px; }
+.search-wrap input { width:100%; padding-left:28px; }
+.search-icon { position:absolute; left:9px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:12px; }
+
+/* PORTFOLIO BUILDER */
+.portfolio-grid { display:grid; grid-template-columns:1fr 320px; gap:16px; }
+.portfolio-add-row {
+  display:flex; gap:8px; margin-bottom:12px; align-items:center;
+  padding:12px; background:var(--bg3); border-radius:3px;
+}
+.portfolio-holdings { margin-top:12px; }
+.holding-row {
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  background:var(--bg3); border-radius:3px; margin-bottom:6px; border:1px solid var(--border);
+}
+.holding-ticker { font-family:var(--font-mono); font-size:13px; font-weight:600; color:var(--accent); width:70px; }
+.holding-name { font-size:11px; color:var(--text2); flex:1; }
+.holding-weight { font-family:var(--font-mono); font-size:12px; color:var(--white); width:50px; text-align:right; }
+.holding-remove { color:var(--text3); cursor:pointer; font-size:16px; line-height:1; padding:2px 6px; border-radius:2px; }
+.holding-remove:hover { color:var(--red); background:rgba(255,71,87,0.1); }
+.add-btn {
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  border:none; color:#000; font-family:var(--font-mono); font-size:11px; font-weight:600;
+  padding:6px 16px; border-radius:3px; cursor:pointer; text-transform:uppercase; letter-spacing:0.05em;
+}
+.add-btn:hover { opacity:0.9; }
+
+/* PORTFOLIO SUMMARY CARD */
+.port-stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+.port-stat { padding:12px; background:var(--bg3); border-radius:3px; }
+.port-stat-val { font-family:var(--font-mono); font-size:18px; font-weight:600; color:var(--white); }
+.port-stat-lbl { font-size:10px; color:var(--text3); margin-top:2px; }
+
+/* DONUT CHART */
+#portfolioDonut { position:relative; width:160px; height:160px; margin:0 auto 16px; }
+#portfolioDonut svg { transform:rotate(-90deg); }
+.donut-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; }
+.donut-center-val { font-family:var(--font-mono); font-size:20px; font-weight:600; color:var(--white); }
+.donut-center-lbl { font-size:9px; color:var(--text3); }
+.legend-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+.legend-row { display:flex; align-items:center; margin-bottom:6px; font-size:11px; color:var(--text2); }
+.legend-row span { font-family:var(--font-mono); margin-left:auto; color:var(--text); }
+
+/* RISK MATRIX */
+.risk-matrix {
+  display:grid; grid-template-columns: 40px repeat(4,1fr); grid-template-rows: repeat(4,1fr) 40px;
+  gap:4px; height:320px;
+}
+.matrix-cell {
+  background:var(--bg3); border-radius:3px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:9px; position:relative; cursor:pointer;
+  transition: all 0.2s;
+}
+.matrix-cell:hover { border:1px solid var(--accent); z-index:1; }
+.matrix-cell.zone-green { background:rgba(0,212,170,0.06); }
+.matrix-cell.zone-yellow { background:rgba(240,180,41,0.06); }
+.matrix-cell.zone-red { background:rgba(255,71,87,0.06); }
+.matrix-label { font-family:var(--font-mono); font-size:9px; color:var(--text3); display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.2; }
+.matrix-y-label { grid-column:1; font-family:var(--font-mono); font-size:9px; color:var(--text3); writing-mode:vertical-rl; transform:rotate(180deg); text-align:center; }
+.ticker-bubble {
+  background:var(--bg2); border:1px solid var(--border2); padding:3px 6px; border-radius:2px;
+  font-family:var(--font-mono); font-size:9px; color:var(--accent); font-weight:600;
+  white-space:nowrap; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+
+/* OVERVIEW CHARTS (SVG bar charts) */
+.bar-chart { display:flex; align-items:flex-end; gap:6px; height:80px; }
+.bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.bar { width:100%; border-radius:2px 2px 0 0; transition:height 0.6s ease; }
+.bar-lbl { font-family:var(--font-mono); font-size:9px; color:var(--text3); text-align:center; }
+
+/* TOOLTIP */
+.tooltip {
+  position:fixed; z-index:999; background:var(--bg4); border:1px solid var(--border2);
+  border-radius:4px; padding:10px 14px; pointer-events:none; font-size:11px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5); min-width:180px; display:none;
+}
+.tooltip.show { display:block; }
+.tooltip-title { font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--accent); margin-bottom:6px; }
+.tooltip-row { display:flex; justify-content:space-between; gap:16px; color:var(--text2); margin-bottom:2px; }
+.tooltip-row span:last-child { color:var(--text); font-family:var(--font-mono); }
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg, var(--bg2) 0%, var(--bg3) 100%);
+  border:1px solid var(--border); border-radius:4px; padding:32px;
+  margin-bottom:20px; position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; top:-50%; right:-10%; width:500px; height:500px;
+  background: radial-gradient(circle, rgba(0,212,170,0.04) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-title { font-family:var(--font-mono); font-size:22px; font-weight:600; color:var(--white); margin-bottom:6px; }
+.hero-sub { font-size:13px; color:var(--text2); margin-bottom:20px; }
+.hero-tags { display:flex; gap:8px; flex-wrap:wrap; }
+.hero-tag { font-family:var(--font-mono); font-size:10px; color:var(--text3); background:var(--bg3); border:1px solid var(--border); padding:3px 10px; border-radius:2px; }
+
+/* SPARKLINE mini */
+.spark { display:inline-flex; align-items:flex-end; gap:1px; height:20px; }
+.spark-bar { width:3px; border-radius:1px 1px 0 0; }
+
+/* SECTOR TABS */
+.sector-tabs { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+.stab {
+  font-family:var(--font-mono); font-size:10px; padding:5px 12px;
+  background:var(--bg3); border:1px solid var(--border); border-radius:2px;
+  cursor:pointer; color:var(--text2); transition:all 0.2s; text-transform:uppercase; letter-spacing:0.05em;
+}
+.stab:hover { color:var(--text); border-color:var(--border2); }
+.stab.active { background:rgba(0,212,170,0.1); border-color:var(--accent); color:var(--accent); }
+
+/* COMPANY CARDS */
+.company-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:4px;
+  padding:16px; transition:border-color 0.2s; cursor:pointer;
+}
+.company-card:hover { border-color:var(--border2); }
+.cc-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; }
+.cc-ticker { font-family:var(--font-mono); font-size:16px; font-weight:600; color:var(--accent); }
+.cc-name { font-size:11px; color:var(--text2); margin-top:2px; }
+.cc-cap { font-family:var(--font-mono); font-size:11px; color:var(--text3); }
+.cc-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+.cc-stat-lbl { font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:0.05em; }
+.cc-stat-val { font-family:var(--font-mono); font-size:12px; color:var(--text); margin-top:2px; }
+.cc-stat-val.up { color:var(--green); }
+.cc-stat-val.dn { color:var(--red); }
+.companies-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:12px; }
+
+/* DETAIL MODAL */
+#modal-overlay {
+  position:fixed; inset:0; z-index:200; background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center;
+}
+#modal-overlay.show { display:flex; }
+#modal {
+  background:var(--bg2); border:1px solid var(--border2); border-radius:6px;
+  width:720px; max-width:95vw; max-height:85vh; overflow-y:auto; padding:28px;
+  position:relative;
+}
+#modal-close {
+  position:absolute; top:16px; right:16px; width:28px; height:28px;
+  background:var(--bg3); border:1px solid var(--border); border-radius:3px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  color:var(--text2); font-size:18px; line-height:1;
+}
+#modal-close:hover { color:var(--red); border-color:var(--red); }
+.modal-ticker { font-family:var(--font-mono); font-size:28px; font-weight:600; color:var(--accent); }
+.modal-name { font-size:14px; color:var(--text2); margin-bottom:20px; }
+.modal-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+.modal-section { margin-bottom:20px; }
+.modal-section-title { font-family:var(--font-mono); font-size:10px; font-weight:600; color:var(--text3); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+.modal-kv { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(30,45,61,0.4); font-size:12px; }
+.modal-kv:last-child { border-bottom:none; }
+.modal-kv-key { color:var(--text2); }
+.modal-kv-val { color:var(--text); font-family:var(--font-mono); font-size:11px; text-align:right; max-width:55%; }
+.board-item { padding:10px 0; border-bottom:1px solid rgba(30,45,61,0.4); }
+.board-item:last-child { border-bottom:none; }
+.board-role { font-family:var(--font-mono); font-size:10px; color:var(--accent); text-transform:uppercase; }
+.board-name { font-size:13px; font-weight:600; color:var(--white); margin:2px 0; }
+.board-detail { font-size:11px; color:var(--text2); line-height:1.5; }
+
+/* TARGET METER */
+.target-meter { margin:16px 0; }
+.tm-track { height:8px; background:var(--bg3); border-radius:4px; position:relative; }
+.tm-fill { height:100%; border-radius:4px; background:linear-gradient(90deg, var(--accent2), var(--accent)); }
+.tm-labels { display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--text3); margin-top:4px; }
+
+/* OVERVIEW KPI ROW */
+.kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:20px; }
+.kpi-card { background:var(--bg2); border:1px solid var(--border); border-radius:4px; padding:16px; }
+
+/* MACRO SECTION */
+.macro-impact-badge { font-size:10px; padding:2px 8px; border-radius:10px; font-family:var(--font-mono); }
+
+/* SCREENER RESULTS COUNT */
+.results-count { font-family:var(--font-mono); font-size:11px; color:var(--text3); margin-bottom:10px; }
+.results-count span { color:var(--accent); }
+
+/* ANIMATE IN */
+.fade-in { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* RESPONSIVE */
+@media (max-width:900px) {
+  .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; }
+  .kpi-row { grid-template-columns:repeat(2,1fr); }
+  .portfolio-grid { grid-template-columns:1fr; }
+}
+
+/* scrollable table wrapper */
+.table-wrap { overflow-x:auto; }
+
+/* color helpers */
+.c-green { color:var(--green)!important; }
+.c-red   { color:var(--red)!important; }
+.c-gold  { color:var(--gold)!important; }
+.c-blue  { color:var(--blue)!important; }
+.c-purple { color:var(--purple)!important; }
+.c-orange { color:var(--orange)!important; }
+.fw6 { font-weight:600; }
+
+</style>
+</head>
+<body>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip">
+  <div class="tooltip-title" id="tt-title"></div>
+  <div id="tt-body"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay">
+  <div id="modal">
+    <div id="modal-close" onclick="closeModal()">×</div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="header-left">
+    <div class="logo">PSX<span>.INTEL</span></div>
+    <div class="header-tag">INSTITUTIONAL GRADE</div>
+    <div class="header-tag">80 COMPANIES · 8 SECTORS</div>
+  </div>
+  <div class="header-right">
+    <div class="live-indicator">
+      <div class="live-dot"></div>
+      DATA AS OF SEP–DEC 2025
+    </div>
+    <div class="header-stat">KSE-100 P/E <span>~9.5x</span></div>
+    <div class="header-stat">AVG YIELD <span>~6.5%</span></div>
+    <div class="header-stat">PKR/USD <span>~285</span></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <div class="nav-tab active" onclick="showSection('overview',this)">⬡ Overview</div>
+  <div class="nav-tab" onclick="showSection('screener',this)">⊞ Stock Screener</div>
+  <div class="nav-tab" onclick="showSection('sectors',this)">◈ Sector Analysis</div>
+  <div class="nav-tab" onclick="showSection('risk',this)">◎ Risk Matrix</div>
+  <div class="nav-tab" onclick="showSection('portfolio',this)">⟐ Model Portfolios</div>
+  <div class="nav-tab" onclick="showSection('macro',this)">⊕ Macro Dashboard</div>
+</div>
+
+<div id="main">
+
+<!-- ═══════════════ OVERVIEW ═══════════════ -->
+<div id="section-overview" class="section active fade-in">
+
+  <div class="hero">
+    <div class="hero-title">Pakistan Stock Exchange · Sector Intelligence Report</div>
+    <div class="hero-sub">Institutional-grade analysis of 80 companies across 8 sectors — May 2026</div>
+    <div class="hero-tags">
+      <div class="hero-tag">PSX RESEARCH</div>
+      <div class="hero-tag">~PKR 8.5T MARKET CAP</div>
+      <div class="hero-tag">~75% KSE-100 COVERAGE</div>
+      <div class="hero-tag">EM DISCOUNT: 22%</div>
+      <div class="hero-tag">YIELD PREMIUM: 3.0%</div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Companies Analyzed</div>
+      <div class="kpi-value">80</div>
+      <div class="kpi-delta pos">Top 10 per 8 sectors</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Market Cap</div>
+      <div class="kpi-value" style="font-size:22px">8.5T</div>
+      <div class="kpi-delta" style="color:var(--text3)">PKR · ~$30B USD</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Weighted Avg P/E</div>
+      <div class="kpi-value">9.5x</div>
+      <div class="kpi-delta pos">vs EM avg 12x ↓22%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Dividend Yield</div>
+      <div class="kpi-value">6.5%</div>
+      <div class="kpi-delta pos">vs EM avg 3.5% ↑86%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Foreign Ownership</div>
+      <div class="kpi-value">~15%</div>
+      <div class="kpi-delta neg">Declining trend</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Sector Weights -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">KSE-100 Sector Weights</div>
+        <div class="card-badge badge-blue">8 SECTORS</div>
+      </div>
+      <div id="sector-weights-chart"></div>
+    </div>
+
+    <!-- Top Picks by Sector -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Analyst Top Picks</div>
+        <div class="card-badge badge-green">STRONG BUY</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="top-picks-table"></table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Best Value (low PE) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Deepest Value (Lowest P/E)</div>
+        <div class="card-badge badge-gold">VALUE SCREEN</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="value-table"></table>
+      </div>
+    </div>
+
+    <!-- Highest Yield -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Highest Dividend Yields</div>
+        <div class="card-badge badge-green">INCOME SCREEN</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="yield-table"></table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ SCREENER ═══════════════ -->
+<div id="section-screener" class="section fade-in">
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <div class="card-title">Stock Screener & Filter</div>
+      <div class="card-badge badge-blue">80 SECURITIES</div>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-label">Sector</span>
+      <select id="f-sector" onchange="applyFilters()">
+        <option value="">All Sectors</option>
+        <option>Banking</option><option>Oil & Gas</option><option>Fertilizers</option>
+        <option>Cement</option><option>Power</option><option>FMCG</option>
+        <option>Technology</option><option>Pharma</option>
+      </select>
+      <div class="filter-sep"></div>
+      <span class="filter-label">Rating</span>
+      <select id="f-rating" onchange="applyFilters()">
+        <option value="">All Ratings</option>
+        <option>STRONG BUY</option><option>BUY</option><option>HOLD</option>
+        <option>SELL</option><option>AVOID</option><option>SPECULATIVE</option>
+      </select>
+      <div class="filter-sep"></div>
+      <span class="filter-label">Category</span>
+      <select id="f-category" onchange="applyFilters()">
+        <option value="">All</option>
+        <option>Growth</option><option>Value</option><option>Dividend</option>
+        <option>Defensive</option><option>Speculative</option><option>Avoid</option><option>Core</option>
+      </select>
+      <div class="filter-sep"></div>
+      <span class="filter-label">Risk</span>
+      <select id="f-risk" onchange="applyFilters()">
+        <option value="">All</option>
+        <option>A</option><option>B</option><option>C</option><option>D</option>
+      </select>
+      <div class="filter-sep"></div>
+      <span class="filter-label">Min Yield</span>
+      <select id="f-yield" onchange="applyFilters()">
+        <option value="0">Any</option>
+        <option value="2">2%+</option><option value="4">4%+</option><option value="6">6%+</option><option value="8">8%+</option>
+      </select>
+      <div class="filter-sep"></div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="f-search" placeholder="Search ticker / name..." oninput="applyFilters()">
+      </div>
+      <button class="reset-btn" onclick="resetFilters()">↺ Reset</button>
+    </div>
+    <div class="results-count" id="screener-count"></div>
+    <div class="table-wrap">
+      <table class="data-table" id="screener-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTORS ═══════════════ -->
+<div id="section-sectors" class="section fade-in">
+  <div class="sector-tabs" id="sector-tabs"></div>
+  <div id="sector-content"></div>
+</div>
+
+<!-- ═══════════════ RISK MATRIX ═══════════════ -->
+<div id="section-risk" class="section fade-in">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Risk-Return Matrix</div>
+        <div class="card-badge badge-purple">80 STOCKS</div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:16px;">Y-axis: Expected CAGR (5yr) · X-axis: Risk Grade (A=low, D=high) · Bubble = Market Cap</div>
+      <div id="risk-matrix-container"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Risk Distribution</div>
+        <div class="card-badge badge-blue">BY GRADE</div>
+      </div>
+      <div id="risk-dist-chart" style="margin-bottom:24px;"></div>
+      <div class="card-header" style="margin-top:16px;">
+        <div class="card-title">Risk by Sector</div>
+      </div>
+      <div id="risk-sector-table" class="table-wrap"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <div class="card-header">
+      <div class="card-title">Full Risk Register</div>
+      <div class="card-badge badge-red">ALL SECURITIES</div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="risk-table"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PORTFOLIO ═══════════════ -->
+<div id="section-portfolio" class="section fade-in">
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <div class="card-title">Model Portfolio Summary</div>
+      <div class="card-badge badge-green">3 STRATEGIES</div>
+    </div>
+    <div class="grid-3" id="model-portfolios"></div>
+  </div>
+
+  <div class="portfolio-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Custom Portfolio Builder</div>
+        <div class="card-badge badge-blue">BUILD YOUR OWN</div>
+      </div>
+      <div class="portfolio-add-row">
+        <select id="pb-sector" style="width:130px;" onchange="updatePBTickers()">
+          <option value="">-- Sector --</option>
+          <option>Banking</option><option>Oil & Gas</option><option>Fertilizers</option>
+          <option>Cement</option><option>Power</option><option>FMCG</option>
+          <option>Technology</option><option>Pharma</option>
+        </select>
+        <select id="pb-ticker" style="flex:1;">
+          <option value="">-- Select Stock --</option>
+        </select>
+        <input type="number" id="pb-weight" placeholder="Weight %" min="1" max="100" style="width:90px;" value="10">
+        <button class="add-btn" onclick="addToPortfolio()">+ Add</button>
+      </div>
+      <div class="portfolio-holdings" id="portfolio-holdings">
+        <div style="color:var(--text3);font-size:12px;text-align:center;padding:24px;">No holdings added yet.<br>Select a sector and stock above to begin.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Portfolio Analytics</div>
+      </div>
+      <div id="portfolioDonut">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="60" fill="none" stroke="#1e2d3d" stroke-width="20"/>
+          <circle id="donut-arc" cx="80" cy="80" r="60" fill="none" stroke="#00d4aa" stroke-width="20" stroke-dasharray="0 377"/>
+        </svg>
+        <div class="donut-center">
+          <div class="donut-center-val" id="donut-pct">0%</div>
+          <div class="donut-center-lbl">ALLOCATED</div>
+        </div>
+      </div>
+      <div id="donut-legend"></div>
+      <div class="port-stat-grid" id="port-stats">
+        <div class="port-stat"><div class="port-stat-val" id="ps-cagr">—</div><div class="port-stat-lbl">Est. CAGR</div></div>
+        <div class="port-stat"><div class="port-stat-val" id="ps-yield">—</div><div class="port-stat-lbl">Avg Yield</div></div>
+        <div class="port-stat"><div class="port-stat-val" id="ps-pe">—</div><div class="port-stat-lbl">Weighted P/E</div></div>
+        <div class="port-stat"><div class="port-stat-val" id="ps-count">0</div><div class="port-stat-lbl">Holdings</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MACRO ═══════════════ -->
+<div id="section-macro" class="section fade-in">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Macro Indicators</div>
+        <div class="card-badge badge-gold">PAKISTAN ECONOMY</div>
+      </div>
+      <div id="macro-indicators"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">PSX vs EM Benchmarks</div>
+        <div class="card-badge badge-blue">VALUATION</div>
+      </div>
+      <div id="benchmark-comparison"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px;">
+    <div class="card-header">
+      <div class="card-title">Macro Risk Assessment</div>
+      <div class="card-badge badge-red">KEY RISKS</div>
+    </div>
+    <div class="grid-3" id="macro-risks"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const allStocks = [
+{"sector_rank":1,"ticker":"HBL","company":"Habib Bank Limited","sector":"Banking","market_cap_pkr_b":650,"price":238,"p_e":9.5,"eps":25.05,"div_yield_pct":5.97,"revenue_fy25_pkr_b":280,"pat_fy25_pkr_b":62,"net_margin_pct":22.1,"rating":"BUY","one_y_target":270,"five_y_target":350,"expected_cagr_pct":12,"risk_grade":"B+","category":"Core"},
+{"sector_rank":2,"ticker":"UBL","company":"United Bank Limited","sector":"Banking","market_cap_pkr_b":580,"price":186.44,"p_e":3.63,"eps":51.34,"div_yield_pct":13.7,"revenue_fy25_pkr_b":260,"pat_fy25_pkr_b":130,"net_margin_pct":50,"rating":"STRONG BUY","one_y_target":230,"five_y_target":320,"expected_cagr_pct":15,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":3,"ticker":"MEBL","company":"Meezan Bank","sector":"Banking","market_cap_pkr_b":480,"price":219.63,"p_e":5.39,"eps":40.71,"div_yield_pct":6.83,"revenue_fy25_pkr_b":220,"pat_fy25_pkr_b":89,"net_margin_pct":40.5,"rating":"STRONG BUY","one_y_target":270,"five_y_target":380,"expected_cagr_pct":15,"risk_grade":"B+","category":"Growth"},
+{"sector_rank":4,"ticker":"MCB","company":"MCB Bank","sector":"Banking","market_cap_pkr_b":490,"price":250,"p_e":5.4,"eps":46.3,"div_yield_pct":9.8,"revenue_fy25_pkr_b":220,"pat_fy25_pkr_b":90,"net_margin_pct":40.9,"rating":"STRONG BUY","one_y_target":290,"five_y_target":380,"expected_cagr_pct":12,"risk_grade":"A-","category":"Dividend"},
+{"sector_rank":5,"ticker":"NBP","company":"National Bank of Pakistan","sector":"Banking","market_cap_pkr_b":280,"price":56.47,"p_e":2.9,"eps":19.47,"div_yield_pct":10.62,"revenue_fy25_pkr_b":350,"pat_fy25_pkr_b":96,"net_margin_pct":27.4,"rating":"BUY","one_y_target":72,"five_y_target":100,"expected_cagr_pct":15,"risk_grade":"B","category":"Dividend"},
+{"sector_rank":6,"ticker":"BAFL","company":"Bank AL Falah","sector":"Banking","market_cap_pkr_b":230,"price":62.2,"p_e":5.18,"eps":12.01,"div_yield_pct":9.65,"revenue_fy25_pkr_b":150,"pat_fy25_pkr_b":44,"net_margin_pct":29.3,"rating":"BUY","one_y_target":75,"five_y_target":100,"expected_cagr_pct":12,"risk_grade":"B","category":"Dividend"},
+{"sector_rank":7,"ticker":"ABL","company":"Allied Bank Limited","sector":"Banking","market_cap_pkr_b":220,"price":137.08,"p_e":5.13,"eps":26.74,"div_yield_pct":8.76,"revenue_fy25_pkr_b":140,"pat_fy25_pkr_b":42,"net_margin_pct":30,"rating":"BUY","one_y_target":165,"five_y_target":220,"expected_cagr_pct":12,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":8,"ticker":"BOP","company":"Bank of Punjab","sector":"Banking","market_cap_pkr_b":140,"price":25.36,"p_e":4.9,"eps":5.18,"div_yield_pct":7.89,"revenue_fy25_pkr_b":100,"pat_fy25_pkr_b":29,"net_margin_pct":29,"rating":"HOLD","one_y_target":30,"five_y_target":42,"expected_cagr_pct":10,"risk_grade":"C+","category":"Speculative"},
+{"sector_rank":9,"ticker":"FAYSAL","company":"Faysal Bank","sector":"Banking","market_cap_pkr_b":135,"price":38.83,"p_e":6.37,"eps":6.09,"div_yield_pct":7.72,"revenue_fy25_pkr_b":95,"pat_fy25_pkr_b":22,"net_margin_pct":23.2,"rating":"HOLD","one_y_target":46,"five_y_target":60,"expected_cagr_pct":10,"risk_grade":"B-","category":"Dividend"},
+{"sector_rank":10,"ticker":"BAHL","company":"Bank Al-Habib","sector":"Banking","market_cap_pkr_b":170,"price":137.01,"p_e":7.65,"eps":17.9,"div_yield_pct":5.84,"revenue_fy25_pkr_b":120,"pat_fy25_pkr_b":35,"net_margin_pct":29.2,"rating":"BUY","one_y_target":160,"five_y_target":210,"expected_cagr_pct":12,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":1,"ticker":"OGDC","company":"Oil & Gas Dev. Corp.","sector":"Oil & Gas","market_cap_pkr_b":835,"price":195.55,"p_e":7.18,"eps":27.24,"div_yield_pct":8.7,"revenue_fy25_pkr_b":430,"pat_fy25_pkr_b":115,"net_margin_pct":26.7,"rating":"STRONG BUY","one_y_target":240,"five_y_target":320,"expected_cagr_pct":12,"risk_grade":"B+","category":"Value"},
+{"sector_rank":2,"ticker":"PPL","company":"Pakistan Petroleum Ltd","sector":"Oil & Gas","market_cap_pkr_b":445,"price":155.18,"p_e":6.89,"eps":22.52,"div_yield_pct":9.67,"revenue_fy25_pkr_b":260,"pat_fy25_pkr_b":64,"net_margin_pct":24.6,"rating":"STRONG BUY","one_y_target":190,"five_y_target":255,"expected_cagr_pct":12,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":3,"ticker":"MARI","company":"Mari Petroleum Company","sector":"Oil & Gas","market_cap_pkr_b":220,"price":1978,"p_e":6.02,"eps":328.48,"div_yield_pct":5.0,"revenue_fy25_pkr_b":95,"pat_fy25_pkr_b":36,"net_margin_pct":37.9,"rating":"STRONG BUY","one_y_target":2400,"five_y_target":3200,"expected_cagr_pct":18,"risk_grade":"B","category":"Growth"},
+{"sector_rank":4,"ticker":"PSO","company":"Pakistan State Oil","sector":"Oil & Gas","market_cap_pkr_b":190,"price":480,"p_e":5.96,"eps":80.52,"div_yield_pct":8.33,"revenue_fy25_pkr_b":3800,"pat_fy25_pkr_b":32,"net_margin_pct":0.84,"rating":"BUY","one_y_target":580,"five_y_target":780,"expected_cagr_pct":12,"risk_grade":"C+","category":"Value"},
+{"sector_rank":5,"ticker":"PARCO","company":"Pak-Arab Refinery","sector":"Oil & Gas","market_cap_pkr_b":95,"price":195,"p_e":7.5,"eps":26,"div_yield_pct":7.18,"revenue_fy25_pkr_b":650,"pat_fy25_pkr_b":12,"net_margin_pct":1.8,"rating":"BUY","one_y_target":230,"five_y_target":300,"expected_cagr_pct":10,"risk_grade":"B-","category":"Dividend"},
+{"sector_rank":6,"ticker":"APL","company":"Attock Petroleum Ltd","sector":"Oil & Gas","market_cap_pkr_b":110,"price":850,"p_e":8.5,"eps":100,"div_yield_pct":7.06,"revenue_fy25_pkr_b":520,"pat_fy25_pkr_b":13,"net_margin_pct":2.5,"rating":"BUY","one_y_target":1000,"five_y_target":1350,"expected_cagr_pct":12,"risk_grade":"B","category":"Dividend"},
+{"sector_rank":7,"ticker":"POL","company":"Pakistan Oilfields Ltd","sector":"Oil & Gas","market_cap_pkr_b":135,"price":520,"p_e":7.4,"eps":70.27,"div_yield_pct":9.62,"revenue_fy25_pkr_b":45,"pat_fy25_pkr_b":18,"net_margin_pct":40,"rating":"BUY","one_y_target":620,"five_y_target":820,"expected_cagr_pct":12,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":8,"ticker":"NRL","company":"National Refinery Ltd","sector":"Oil & Gas","market_cap_pkr_b":42,"price":620,"p_e":null,"eps":-12,"div_yield_pct":0,"revenue_fy25_pkr_b":200,"pat_fy25_pkr_b":-2,"net_margin_pct":-1,"rating":"AVOID","one_y_target":700,"five_y_target":900,"expected_cagr_pct":10,"risk_grade":"C","category":"Avoid"},
+{"sector_rank":9,"ticker":"BYCO","company":"Byco Petroleum Pak.","sector":"Oil & Gas","market_cap_pkr_b":35,"price":14.2,"p_e":null,"eps":-1.5,"div_yield_pct":0,"revenue_fy25_pkr_b":280,"pat_fy25_pkr_b":-4,"net_margin_pct":-1.4,"rating":"AVOID","one_y_target":18,"five_y_target":25,"expected_cagr_pct":10,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":10,"ticker":"SNGP","company":"Sui Northern Gas","sector":"Oil & Gas","market_cap_pkr_b":62,"price":56.4,"p_e":null,"eps":-3,"div_yield_pct":0,"revenue_fy25_pkr_b":420,"pat_fy25_pkr_b":-8,"net_margin_pct":-1.9,"rating":"HOLD","one_y_target":68,"five_y_target":90,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":1,"ticker":"FFC","company":"Fauji Fertilizer Co.","sector":"Fertilizers","market_cap_pkr_b":270,"price":212.14,"p_e":11.11,"eps":19.1,"div_yield_pct":11.32,"revenue_fy25_pkr_b":145,"pat_fy25_pkr_b":24,"net_margin_pct":16.6,"rating":"STRONG BUY","one_y_target":250,"five_y_target":330,"expected_cagr_pct":12,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":2,"ticker":"EFERT","company":"Engro Fertilizers","sector":"Fertilizers","market_cap_pkr_b":225,"price":148.16,"p_e":8.54,"eps":17.34,"div_yield_pct":9.45,"revenue_fy25_pkr_b":120,"pat_fy25_pkr_b":26,"net_margin_pct":21.7,"rating":"STRONG BUY","one_y_target":180,"five_y_target":245,"expected_cagr_pct":12,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":3,"ticker":"FATIMA","company":"Fatima Fertilizer","sector":"Fertilizers","market_cap_pkr_b":148,"price":46.2,"p_e":7.96,"eps":5.81,"div_yield_pct":6.06,"revenue_fy25_pkr_b":70,"pat_fy25_pkr_b":19,"net_margin_pct":27.1,"rating":"BUY","one_y_target":58,"five_y_target":82,"expected_cagr_pct":15,"risk_grade":"B","category":"Growth"},
+{"sector_rank":4,"ticker":"FFBL","company":"Fauji Fertilizer Bin Q.","sector":"Fertilizers","market_cap_pkr_b":72,"price":34.1,"p_e":null,"eps":-1.8,"div_yield_pct":0,"revenue_fy25_pkr_b":45,"pat_fy25_pkr_b":-4,"net_margin_pct":-8.9,"rating":"AVOID","one_y_target":38,"five_y_target":50,"expected_cagr_pct":8,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":5,"ticker":"ENGRO","company":"Engro Corporation","sector":"Fertilizers","market_cap_pkr_b":350,"price":336.28,"p_e":10.04,"eps":33.5,"div_yield_pct":5.95,"revenue_fy25_pkr_b":650,"pat_fy25_pkr_b":35,"net_margin_pct":5.4,"rating":"BUY","one_y_target":400,"five_y_target":540,"expected_cagr_pct":12,"risk_grade":"B","category":"Core"},
+{"sector_rank":6,"ticker":"DCL","company":"Dawood Hercules Corp.","sector":"Fertilizers","market_cap_pkr_b":90,"price":135,"p_e":8.9,"eps":15.17,"div_yield_pct":5.19,"revenue_fy25_pkr_b":12,"pat_fy25_pkr_b":10,"net_margin_pct":83.3,"rating":"BUY","one_y_target":160,"five_y_target":210,"expected_cagr_pct":12,"risk_grade":"B+","category":"Value"},
+{"sector_rank":7,"ticker":"AKBL","company":"Askari Bank (Fert div)","sector":"Fertilizers","market_cap_pkr_b":60,"price":42,"p_e":6.5,"eps":6.46,"div_yield_pct":7.14,"revenue_fy25_pkr_b":30,"pat_fy25_pkr_b":9,"net_margin_pct":30,"rating":"HOLD","one_y_target":50,"five_y_target":65,"expected_cagr_pct":10,"risk_grade":"B-","category":"Dividend"},
+{"sector_rank":8,"ticker":"PAFL","company":"Pak Agri. Fertilizers","sector":"Fertilizers","market_cap_pkr_b":28,"price":55,"p_e":9.2,"eps":5.98,"div_yield_pct":4.55,"revenue_fy25_pkr_b":18,"pat_fy25_pkr_b":3,"net_margin_pct":16.7,"rating":"HOLD","one_y_target":65,"five_y_target":85,"expected_cagr_pct":10,"risk_grade":"C+","category":"Core"},
+{"sector_rank":9,"ticker":"NATF","company":"National Fertilizer","sector":"Fertilizers","market_cap_pkr_b":22,"price":78,"p_e":null,"eps":1.2,"div_yield_pct":1.54,"revenue_fy25_pkr_b":20,"pat_fy25_pkr_b":0.5,"net_margin_pct":2.5,"rating":"HOLD","one_y_target":92,"five_y_target":120,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":10,"ticker":"NCML","company":"National Commodity Mgt.","sector":"Fertilizers","market_cap_pkr_b":15,"price":35,"p_e":null,"eps":1,"div_yield_pct":2.86,"revenue_fy25_pkr_b":8,"pat_fy25_pkr_b":0.5,"net_margin_pct":6.25,"rating":"HOLD","one_y_target":42,"five_y_target":55,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":1,"ticker":"LUCK","company":"Lucky Cement","sector":"Cement","market_cap_pkr_b":210,"price":1025.06,"p_e":11.23,"eps":91.28,"div_yield_pct":2.93,"revenue_fy25_pkr_b":120,"pat_fy25_pkr_b":18,"net_margin_pct":15,"rating":"BUY","one_y_target":1250,"five_y_target":1700,"expected_cagr_pct":12,"risk_grade":"B+","category":"Growth"},
+{"sector_rank":2,"ticker":"DGKC","company":"D.G. Khan Cement","sector":"Cement","market_cap_pkr_b":100,"price":171.38,"p_e":null,"eps":-2.1,"div_yield_pct":0,"revenue_fy25_pkr_b":70,"pat_fy25_pkr_b":-1,"net_margin_pct":-1.4,"rating":"HOLD","one_y_target":200,"five_y_target":280,"expected_cagr_pct":12,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":3,"ticker":"MLCF","company":"Maple Leaf Cement","sector":"Cement","market_cap_pkr_b":65,"price":56.14,"p_e":null,"eps":-3.5,"div_yield_pct":0,"revenue_fy25_pkr_b":50,"pat_fy25_pkr_b":-3,"net_margin_pct":-6,"rating":"HOLD","one_y_target":68,"five_y_target":92,"expected_cagr_pct":12,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":4,"ticker":"CHCC","company":"Cherat Cement","sector":"Cement","market_cap_pkr_b":58,"price":320,"p_e":8.4,"eps":38.1,"div_yield_pct":3.13,"revenue_fy25_pkr_b":30,"pat_fy25_pkr_b":7,"net_margin_pct":23.3,"rating":"BUY","one_y_target":380,"five_y_target":500,"expected_cagr_pct":12,"risk_grade":"B","category":"Core"},
+{"sector_rank":5,"ticker":"ACPL","company":"Attock Cement","sector":"Cement","market_cap_pkr_b":52,"price":330,"p_e":8.25,"eps":40,"div_yield_pct":4.55,"revenue_fy25_pkr_b":28,"pat_fy25_pkr_b":6.5,"net_margin_pct":23.2,"rating":"BUY","one_y_target":390,"five_y_target":520,"expected_cagr_pct":12,"risk_grade":"B","category":"Value"},
+{"sector_rank":6,"ticker":"PIOC","company":"Pioneer Cement","sector":"Cement","market_cap_pkr_b":38,"price":135.22,"p_e":9.9,"eps":13.66,"div_yield_pct":2.22,"revenue_fy25_pkr_b":22,"pat_fy25_pkr_b":4,"net_margin_pct":18.2,"rating":"BUY","one_y_target":160,"five_y_target":210,"expected_cagr_pct":12,"risk_grade":"B","category":"Core"},
+{"sector_rank":7,"ticker":"FECTC","company":"Flying Cement Co.","sector":"Cement","market_cap_pkr_b":18,"price":42,"p_e":null,"eps":-2,"div_yield_pct":0,"revenue_fy25_pkr_b":12,"pat_fy25_pkr_b":-1,"net_margin_pct":-8.3,"rating":"AVOID","one_y_target":50,"five_y_target":68,"expected_cagr_pct":10,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":8,"ticker":"KOHC","company":"Kohat Cement","sector":"Cement","market_cap_pkr_b":48,"price":225,"p_e":10.2,"eps":22.06,"div_yield_pct":3.11,"revenue_fy25_pkr_b":26,"pat_fy25_pkr_b":5,"net_margin_pct":19.2,"rating":"BUY","one_y_target":265,"five_y_target":350,"expected_cagr_pct":12,"risk_grade":"B","category":"Core"},
+{"sector_rank":9,"ticker":"GRDX","company":"Gharibwal Cement","sector":"Cement","market_cap_pkr_b":22,"price":68,"p_e":null,"eps":-1.5,"div_yield_pct":0,"revenue_fy25_pkr_b":15,"pat_fy25_pkr_b":-0.5,"net_margin_pct":-3.3,"rating":"HOLD","one_y_target":80,"five_y_target":110,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":10,"ticker":"BWCL","company":"Bestway Cement","sector":"Cement","market_cap_pkr_b":75,"price":185.28,"p_e":9.5,"eps":19.5,"div_yield_pct":5.14,"revenue_fy25_pkr_b":40,"pat_fy25_pkr_b":8,"net_margin_pct":20,"rating":"BUY","one_y_target":220,"five_y_target":295,"expected_cagr_pct":12,"risk_grade":"B+","category":"Core"},
+{"sector_rank":1,"ticker":"HUBC","company":"Hub Power Company","sector":"Power","market_cap_pkr_b":240,"price":205.79,"p_e":7.98,"eps":25.79,"div_yield_pct":9.72,"revenue_fy25_pkr_b":220,"pat_fy25_pkr_b":30,"net_margin_pct":13.6,"rating":"BUY","one_y_target":245,"five_y_target":320,"expected_cagr_pct":12,"risk_grade":"B","category":"Dividend"},
+{"sector_rank":2,"ticker":"KAPCO","company":"Kot Addu Power","sector":"Power","market_cap_pkr_b":82,"price":82.43,"p_e":null,"eps":-5,"div_yield_pct":0,"revenue_fy25_pkr_b":95,"pat_fy25_pkr_b":-6,"net_margin_pct":-6.3,"rating":"HOLD","one_y_target":95,"five_y_target":125,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":3,"ticker":"NCPL","company":"Nishat Chunian Power","sector":"Power","market_cap_pkr_b":45,"price":48.82,"p_e":null,"eps":1.5,"div_yield_pct":0,"revenue_fy25_pkr_b":30,"pat_fy25_pkr_b":1.5,"net_margin_pct":5,"rating":"HOLD","one_y_target":58,"five_y_target":78,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":4,"ticker":"LOTCHEM","company":"Lotte Chemical Pak.","sector":"Power","market_cap_pkr_b":35,"price":33.5,"p_e":null,"eps":-2,"div_yield_pct":0,"revenue_fy25_pkr_b":40,"pat_fy25_pkr_b":-2,"net_margin_pct":-5,"rating":"AVOID","one_y_target":38,"five_y_target":50,"expected_cagr_pct":8,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":5,"ticker":"PKGP","company":"PakGen Power Ltd","sector":"Power","market_cap_pkr_b":30,"price":27.5,"p_e":null,"eps":1.2,"div_yield_pct":4.36,"revenue_fy25_pkr_b":20,"pat_fy25_pkr_b":1.2,"net_margin_pct":6,"rating":"HOLD","one_y_target":33,"five_y_target":44,"expected_cagr_pct":10,"risk_grade":"C","category":"Dividend"},
+{"sector_rank":6,"ticker":"TREET","company":"Treet Corporation","sector":"Power","market_cap_pkr_b":22,"price":80,"p_e":8,"eps":10,"div_yield_pct":5,"revenue_fy25_pkr_b":18,"pat_fy25_pkr_b":2.5,"net_margin_pct":13.9,"rating":"HOLD","one_y_target":95,"five_y_target":125,"expected_cagr_pct":10,"risk_grade":"C+","category":"Core"},
+{"sector_rank":7,"ticker":"EPQL","company":"Engro Powergen Qadirpur","sector":"Power","market_cap_pkr_b":18,"price":40.32,"p_e":null,"eps":1,"div_yield_pct":2.48,"revenue_fy25_pkr_b":12,"pat_fy25_pkr_b":0.5,"net_margin_pct":4.2,"rating":"HOLD","one_y_target":48,"five_y_target":62,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":8,"ticker":"JPGL","company":"Jokhio Power (Gen)","sector":"Power","market_cap_pkr_b":12,"price":15,"p_e":null,"eps":0.5,"div_yield_pct":0,"revenue_fy25_pkr_b":8,"pat_fy25_pkr_b":0.3,"net_margin_pct":3.75,"rating":"SPECULATIVE","one_y_target":20,"five_y_target":30,"expected_cagr_pct":15,"risk_grade":"D","category":"Speculative"},
+{"sector_rank":9,"ticker":"LPL","company":"Lalpir Power Ltd","sector":"Power","market_cap_pkr_b":16,"price":19.06,"p_e":null,"eps":1,"div_yield_pct":0,"revenue_fy25_pkr_b":10,"pat_fy25_pkr_b":0.8,"net_margin_pct":8,"rating":"HOLD","one_y_target":23,"five_y_target":32,"expected_cagr_pct":10,"risk_grade":"C","category":"Speculative"},
+{"sector_rank":10,"ticker":"RDEN","company":"Rendenco Energy","sector":"Power","market_cap_pkr_b":8,"price":12,"p_e":null,"eps":-0.5,"div_yield_pct":0,"revenue_fy25_pkr_b":5,"pat_fy25_pkr_b":-0.2,"net_margin_pct":-4,"rating":"AVOID","one_y_target":15,"five_y_target":22,"expected_cagr_pct":8,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":1,"ticker":"NESTLE","company":"Nestlé Pakistan","sector":"FMCG","market_cap_pkr_b":350,"price":7300,"p_e":28,"eps":260.71,"div_yield_pct":2.74,"revenue_fy25_pkr_b":110,"pat_fy25_pkr_b":12.5,"net_margin_pct":11.4,"rating":"HOLD","one_y_target":8000,"five_y_target":10500,"expected_cagr_pct":10,"risk_grade":"A-","category":"Defensive"},
+{"sector_rank":2,"ticker":"PAKT","company":"Philip Morris Pakistan","sector":"FMCG","market_cap_pkr_b":68,"price":2000,"p_e":11.76,"eps":170.05,"div_yield_pct":7.5,"revenue_fy25_pkr_b":105,"pat_fy25_pkr_b":5.8,"net_margin_pct":5.5,"rating":"BUY","one_y_target":2350,"five_y_target":3100,"expected_cagr_pct":12,"risk_grade":"B","category":"Dividend"},
+{"sector_rank":3,"ticker":"UNILEVER","company":"Unilever Pakistan","sector":"FMCG","market_cap_pkr_b":290,"price":21550,"p_e":26.13,"eps":824.67,"div_yield_pct":4.13,"revenue_fy25_pkr_b":135,"pat_fy25_pkr_b":11,"net_margin_pct":8.1,"rating":"HOLD","one_y_target":24000,"five_y_target":31500,"expected_cagr_pct":10,"risk_grade":"A-","category":"Defensive"},
+{"sector_rank":4,"ticker":"COLG","company":"Colgate-Palmolive Pak.","sector":"FMCG","market_cap_pkr_b":130,"price":3200.44,"p_e":18.39,"eps":174,"div_yield_pct":3.13,"revenue_fy25_pkr_b":32,"pat_fy25_pkr_b":7,"net_margin_pct":21.9,"rating":"BUY","one_y_target":3700,"five_y_target":4800,"expected_cagr_pct":10,"risk_grade":"A","category":"Defensive"},
+{"sector_rank":5,"ticker":"PSMC","company":"Pak Suzuki Motor","sector":"FMCG","market_cap_pkr_b":80,"price":765.21,"p_e":null,"eps":-12,"div_yield_pct":0,"revenue_fy25_pkr_b":135,"pat_fy25_pkr_b":-1,"net_margin_pct":-0.7,"rating":"HOLD","one_y_target":860,"five_y_target":1100,"expected_cagr_pct":10,"risk_grade":"C+","category":"Speculative"},
+{"sector_rank":6,"ticker":"INDUS","company":"Indus Motor (Toyota)","sector":"FMCG","market_cap_pkr_b":180,"price":2350.32,"p_e":10.07,"eps":233.4,"div_yield_pct":6.38,"revenue_fy25_pkr_b":200,"pat_fy25_pkr_b":18,"net_margin_pct":9,"rating":"BUY","one_y_target":2750,"five_y_target":3600,"expected_cagr_pct":12,"risk_grade":"B+","category":"Core"},
+{"sector_rank":7,"ticker":"HINOPAK","company":"Hino Pak Motors","sector":"FMCG","market_cap_pkr_b":50,"price":1250,"p_e":9.92,"eps":126,"div_yield_pct":6.4,"revenue_fy25_pkr_b":38,"pat_fy25_pkr_b":6.3,"net_margin_pct":16.6,"rating":"BUY","one_y_target":1480,"five_y_target":1950,"expected_cagr_pct":12,"risk_grade":"B","category":"Core"},
+{"sector_rank":8,"ticker":"AICL","company":"Adamjee Insurance","sector":"FMCG","market_cap_pkr_b":42,"price":182.7,"p_e":11.75,"eps":15.55,"div_yield_pct":5.47,"revenue_fy25_pkr_b":22,"pat_fy25_pkr_b":3.6,"net_margin_pct":16.4,"rating":"BUY","one_y_target":215,"five_y_target":285,"expected_cagr_pct":12,"risk_grade":"B","category":"Dividend"},
+{"sector_rank":9,"ticker":"ICI","company":"ICI Pakistan Limited","sector":"FMCG","market_cap_pkr_b":95,"price":1700,"p_e":12.6,"eps":134.92,"div_yield_pct":4.12,"revenue_fy25_pkr_b":115,"pat_fy25_pkr_b":7.5,"net_margin_pct":6.5,"rating":"BUY","one_y_target":2000,"five_y_target":2650,"expected_cagr_pct":12,"risk_grade":"B+","category":"Core"},
+{"sector_rank":10,"ticker":"JDWS","company":"JDW Sugar Mills","sector":"FMCG","market_cap_pkr_b":52,"price":858.01,"p_e":5.26,"eps":163.04,"div_yield_pct":5.03,"revenue_fy25_pkr_b":25,"pat_fy25_pkr_b":3,"net_margin_pct":12,"rating":"HOLD","one_y_target":950,"five_y_target":1200,"expected_cagr_pct":10,"risk_grade":"B","category":"Value"},
+{"sector_rank":1,"ticker":"SYS","company":"Systems Limited","sector":"Technology","market_cap_pkr_b":227,"price":153,"p_e":20.54,"eps":7.45,"div_yield_pct":1.3,"revenue_fy25_pkr_b":44.2,"pat_fy25_pkr_b":8,"net_margin_pct":18.1,"rating":"STRONG BUY","one_y_target":200,"five_y_target":300,"expected_cagr_pct":25,"risk_grade":"B+","category":"Growth"},
+{"sector_rank":2,"ticker":"PTC","company":"Pakistan Telecom","sector":"Technology","market_cap_pkr_b":275,"price":53.41,"p_e":null,"eps":-0.53,"div_yield_pct":0,"revenue_fy25_pkr_b":95,"pat_fy25_pkr_b":-8,"net_margin_pct":-8.4,"rating":"HOLD","one_y_target":65,"five_y_target":85,"expected_cagr_pct":12,"risk_grade":"C+","category":"Speculative"},
+{"sector_rank":3,"ticker":"AVN","company":"Avanceon Limited","sector":"Technology","market_cap_pkr_b":15,"price":37.17,"p_e":null,"eps":0.14,"div_yield_pct":0,"revenue_fy25_pkr_b":3.1,"pat_fy25_pkr_b":0.06,"net_margin_pct":1.9,"rating":"AVOID","one_y_target":45,"five_y_target":60,"expected_cagr_pct":15,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":4,"ticker":"TRG","company":"TRG Pakistan Ltd","sector":"Technology","market_cap_pkr_b":30,"price":58.4,"p_e":null,"eps":-8.82,"div_yield_pct":0,"revenue_fy25_pkr_b":2.5,"pat_fy25_pkr_b":-12,"net_margin_pct":-480,"rating":"AVOID","one_y_target":75,"five_y_target":100,"expected_cagr_pct":15,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":5,"ticker":"NETSOL","company":"NETSOL Technologies","sector":"Technology","market_cap_pkr_b":25,"price":140.34,"p_e":null,"eps":2.5,"div_yield_pct":0,"revenue_fy25_pkr_b":4.5,"pat_fy25_pkr_b":0.8,"net_margin_pct":17.8,"rating":"BUY","one_y_target":180,"five_y_target":250,"expected_cagr_pct":18,"risk_grade":"B","category":"Growth"},
+{"sector_rank":6,"ticker":"AIRLINK","company":"Air Link Communication","sector":"Technology","market_cap_pkr_b":56,"price":141.2,"p_e":10.18,"eps":13.87,"div_yield_pct":6.31,"revenue_fy25_pkr_b":35,"pat_fy25_pkr_b":5.5,"net_margin_pct":15.7,"rating":"BUY","one_y_target":180,"five_y_target":250,"expected_cagr_pct":18,"risk_grade":"B+","category":"Growth"},
+{"sector_rank":7,"ticker":"OCTOPUS","company":"Octopus Digital","sector":"Technology","market_cap_pkr_b":8,"price":25,"p_e":null,"eps":-1,"div_yield_pct":0,"revenue_fy25_pkr_b":1.2,"pat_fy25_pkr_b":-0.5,"net_margin_pct":-41.7,"rating":"SPECULATIVE","one_y_target":35,"five_y_target":50,"expected_cagr_pct":25,"risk_grade":"D","category":"Speculative"},
+{"sector_rank":8,"ticker":"BOPM","company":"B.O.P. Modaraba","sector":"Technology","market_cap_pkr_b":3,"price":12,"p_e":null,"eps":0.5,"div_yield_pct":4,"revenue_fy25_pkr_b":0.8,"pat_fy25_pkr_b":0.2,"net_margin_pct":25,"rating":"HOLD","one_y_target":15,"five_y_target":20,"expected_cagr_pct":15,"risk_grade":"C+","category":"Speculative"},
+{"sector_rank":10,"ticker":"TELE","company":"Telecard Limited","sector":"Technology","market_cap_pkr_b":4,"price":18,"p_e":null,"eps":-0.5,"div_yield_pct":0,"revenue_fy25_pkr_b":1.5,"pat_fy25_pkr_b":-0.8,"net_margin_pct":-53.3,"rating":"AVOID","one_y_target":25,"five_y_target":35,"expected_cagr_pct":12,"risk_grade":"D","category":"Avoid"},
+{"sector_rank":1,"ticker":"GLAXO","company":"GlaxoSmithKline Pak.","sector":"Pharma","market_cap_pkr_b":116,"price":360.06,"p_e":10.91,"eps":33,"div_yield_pct":4.66,"revenue_fy25_pkr_b":28,"pat_fy25_pkr_b":8.5,"net_margin_pct":30.4,"rating":"BUY","one_y_target":420,"five_y_target":550,"expected_cagr_pct":12,"risk_grade":"A","category":"Defensive"},
+{"sector_rank":2,"ticker":"HALEON","company":"Haleon Pakistan Ltd","sector":"Pharma","market_cap_pkr_b":92,"price":775,"p_e":13.85,"eps":55.96,"div_yield_pct":3.81,"revenue_fy25_pkr_b":22,"pat_fy25_pkr_b":6.5,"net_margin_pct":29.5,"rating":"BUY","one_y_target":900,"five_y_target":1200,"expected_cagr_pct":12,"risk_grade":"A-","category":"Defensive"},
+{"sector_rank":3,"ticker":"ABOT","company":"Abbott Laboratories Pak.","sector":"Pharma","market_cap_pkr_b":87,"price":895,"p_e":10.55,"eps":84.85,"div_yield_pct":4.49,"revenue_fy25_pkr_b":25,"pat_fy25_pkr_b":7.5,"net_margin_pct":30,"rating":"STRONG BUY","one_y_target":1050,"five_y_target":1400,"expected_cagr_pct":14,"risk_grade":"A","category":"Defensive"},
+{"sector_rank":4,"ticker":"AGP","company":"AGP Limited","sector":"Pharma","market_cap_pkr_b":52,"price":186.39,"p_e":13.9,"eps":13.41,"div_yield_pct":4.27,"revenue_fy25_pkr_b":15,"pat_fy25_pkr_b":4.5,"net_margin_pct":30,"rating":"BUY","one_y_target":230,"five_y_target":320,"expected_cagr_pct":15,"risk_grade":"B+","category":"Growth"},
+{"sector_rank":5,"ticker":"SEARL","company":"Searle Company Ltd","sector":"Pharma","market_cap_pkr_b":55,"price":92.2,"p_e":45.28,"eps":2.04,"div_yield_pct":0,"revenue_fy25_pkr_b":18,"pat_fy25_pkr_b":1.2,"net_margin_pct":6.7,"rating":"AVOID","one_y_target":110,"five_y_target":140,"expected_cagr_pct":12,"risk_grade":"C","category":"Avoid"},
+{"sector_rank":6,"ticker":"HINOON","company":"Highnoon Laboratories","sector":"Pharma","market_cap_pkr_b":52,"price":970,"p_e":12.83,"eps":75.63,"div_yield_pct":5.11,"revenue_fy25_pkr_b":12,"pat_fy25_pkr_b":5,"net_margin_pct":41.7,"rating":"STRONG BUY","one_y_target":1100,"five_y_target":1400,"expected_cagr_pct":12,"risk_grade":"A-","category":"Dividend"},
+{"sector_rank":7,"ticker":"HPL","company":"Hoechst Pakistan Ltd","sector":"Pharma","market_cap_pkr_b":39,"price":4001.41,"p_e":12.62,"eps":317.04,"div_yield_pct":4,"revenue_fy25_pkr_b":10,"pat_fy25_pkr_b":3.5,"net_margin_pct":35,"rating":"BUY","one_y_target":4800,"five_y_target":6000,"expected_cagr_pct":12,"risk_grade":"B+","category":"Dividend"},
+{"sector_rank":8,"ticker":"CPHL","company":"Citi Pharma Ltd","sector":"Pharma","market_cap_pkr_b":20,"price":90.45,"p_e":null,"eps":-2.5,"div_yield_pct":0,"revenue_fy25_pkr_b":8,"pat_fy25_pkr_b":-1.5,"net_margin_pct":-18.8,"rating":"SPECULATIVE","one_y_target":110,"five_y_target":150,"expected_cagr_pct":15,"risk_grade":"D","category":"Speculative"},
+{"sector_rank":9,"ticker":"IBLHL","company":"IBL HealthCare","sector":"Pharma","market_cap_pkr_b":15,"price":45,"p_e":null,"eps":1.5,"div_yield_pct":2,"revenue_fy25_pkr_b":5,"pat_fy25_pkr_b":0.8,"net_margin_pct":16,"rating":"HOLD","one_y_target":55,"five_y_target":75,"expected_cagr_pct":12,"risk_grade":"C+","category":"Speculative"},
+{"sector_rank":10,"ticker":"FEROZ","company":"Ferozsons Laboratories","sector":"Pharma","market_cap_pkr_b":12,"price":35,"p_e":null,"eps":0.8,"div_yield_pct":1.5,"revenue_fy25_pkr_b":4,"pat_fy25_pkr_b":0.5,"net_margin_pct":12.5,"rating":"HOLD","one_y_target":42,"five_y_target":60,"expected_cagr_pct":12,"risk_grade":"C+","category":"Speculative"}
+];
+
+const sectorColors = {
+  'Banking':'#00d4aa','Oil & Gas':'#f0b429','Fertilizers':'#58a6ff',
+  'Cement':'#ffa657','Power':'#bc8cff','FMCG':'#ff7eb6',
+  'Technology':'#39d353','Pharma':'#ff4757'
+};
+
+const donutColors = ['#00d4aa','#58a6ff','#f0b429','#bc8cff','#ffa657','#ff7eb6','#39d353','#ff4757','#00a87f','#4682b4','#c8a032','#a07ae0'];
+
+// Portfolio state
+let portfolio = [];
+
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+function ratingClass(r) {
+  if (!r) return '';
+  const m = {'STRONG BUY':'r-sb','BUY':'r-b','HOLD':'r-h','SELL':'r-s','AVOID':'r-a','SPECULATIVE':'r-sp'};
+  return m[r] || 'r-h';
+}
+function riskClass(g) {
+  if (!g) return '';
+  const c = g[0];
+  return {'A':'risk-A','B':'risk-B','C':'risk-C','D':'risk-D'}[c] || '';
+}
+function fmt(n, dec=2) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return Number(n).toFixed(dec);
+}
+function fmtPE(v) { return v ? fmt(v,1)+'x' : '—'; }
+function fmtYield(v) { return v ? fmt(v,1)+'%' : '—'; }
+function upDown(v) { return v > 0 ? 'c-green' : v < 0 ? 'c-red' : ''; }
+
+// ══════════════════════════════════════════
+// OVERVIEW
+// ══════════════════════════════════════════
+function buildOverview() {
+  // Sector weights chart
+  const weights = [
+    {name:'Commercial Banking',pct:25,color:sectorColors['Banking']},
+    {name:'Oil & Gas E&P',pct:15,color:sectorColors['Oil & Gas']},
+    {name:'Fertilizers',pct:10,color:sectorColors['Fertilizers']},
+    {name:'Cement',pct:8,color:sectorColors['Cement']},
+    {name:'Consumer / FMCG',pct:7,color:sectorColors['FMCG']},
+    {name:'Power (IPPs)',pct:5,color:sectorColors['Power']},
+    {name:'Technology',pct:4,color:sectorColors['Technology']},
+    {name:'Pharmaceuticals',pct:4,color:sectorColors['Pharma']},
+  ];
+  let html = '';
+  weights.forEach(w => {
+    html += `<div class="sector-row">
+      <div class="sector-name">${w.name}</div>
+      <div class="sector-bar-wrap"><div class="sector-bar" style="width:${w.pct*3}%;background:${w.color};"></div></div>
+      <div class="sector-pct mono">${w.pct}%</div>
+    </div>`;
+  });
+  document.getElementById('sector-weights-chart').innerHTML = html;
+
+  // Top picks
+  const picks = allStocks.filter(s => s.rating === 'STRONG BUY').slice(0,8);
+  let thtml = `<thead><tr>
+    <th>Ticker</th><th>Company</th><th>Sector</th>
+    <th class="r">Price</th><th class="r">1Y Target</th><th class="r">Upside</th>
+  </tr></thead><tbody>`;
+  picks.forEach(s => {
+    const upside = ((s.one_y_target - s.price)/s.price*100).toFixed(0);
+    thtml += `<tr onclick="openModal('${s.ticker}')" style="cursor:pointer">
+      <td class="ticker-cell">${s.ticker}</td>
+      <td>${s.company}</td>
+      <td><span class="legend-dot" style="background:${sectorColors[s.sector]||'#888'}"></span>${s.sector}</td>
+      <td class="r mono">${s.price.toLocaleString()}</td>
+      <td class="r mono">${s.one_y_target.toLocaleString()}</td>
+      <td class="r mono c-green fw6">+${upside}%</td>
+    </tr>`;
+  });
+  thtml += '</tbody>';
+  document.getElementById('top-picks-table').innerHTML = thtml;
+
+  // Value
+  const value = allStocks.filter(s=>s.p_e && s.p_e > 0).sort((a,b)=>a.p_e-b.p_e).slice(0,8);
+  let vhtml = `<thead><tr><th>Ticker</th><th>Company</th><th class="r">P/E</th><th class="r">Yield</th><th>Rating</th></tr></thead><tbody>`;
+  value.forEach(s => {
+    vhtml += `<tr onclick="openModal('${s.ticker}')" style="cursor:pointer">
+      <td class="ticker-cell">${s.ticker}</td><td>${s.company}</td>
+      <td class="r mono c-gold fw6">${fmtPE(s.p_e)}</td>
+      <td class="r mono">${fmtYield(s.div_yield_pct)}</td>
+      <td><span class="rating ${ratingClass(s.rating)}">${s.rating}</span></td>
+    </tr>`;
+  });
+  vhtml += '</tbody>';
+  document.getElementById('value-table').innerHTML = vhtml;
+
+  // Yield
+  const yielders = allStocks.filter(s=>s.div_yield_pct>0).sort((a,b)=>b.div_yield_pct-a.div_yield_pct).slice(0,8);
+  let yhtml = `<thead><tr><th>Ticker</th><th>Company</th><th class="r">Yield</th><th class="r">P/E</th><th>Risk</th></tr></thead><tbody>`;
+  yielders.forEach(s => {
+    yhtml += `<tr onclick="openModal('${s.ticker}')" style="cursor:pointer">
+      <td class="ticker-cell">${s.ticker}</td><td>${s.company}</td>
+      <td class="r mono c-green fw6">${fmtYield(s.div_yield_pct)}</td>
+      <td class="r mono">${fmtPE(s.p_e)}</td>
+      <td><span class="risk ${riskClass(s.risk_grade)}">${s.risk_grade}</span></td>
+    </tr>`;
+  });
+  yhtml += '</tbody>';
+  document.getElementById('yield-table').innerHTML = yhtml;
+}
+
+// ══════════════════════════════════════════
+// SCREENER
+// ══════════════════════════════════════════
+function applyFilters() {
+  const sector = document.getElementById('f-sector').value;
+  const rating = document.getElementById('f-rating').value;
+  const cat = document.getElementById('f-category').value;
+  const risk = document.getElementById('f-risk').value;
+  const minYield = parseFloat(document.getElementById('f-yield').value) || 0;
+  const search = document.getElementById('f-search').value.toLowerCase();
+
+  let filtered = allStocks.filter(s => {
+    if (sector && s.sector !== sector) return false;
+    if (rating && s.rating !== rating) return false;
+    if (cat && s.category !== cat) return false;
+    if (risk && !s.risk_grade.startsWith(risk)) return false;
+    if (s.div_yield_pct < minYield) return false;
+    if (search && !s.ticker.toLowerCase().includes(search) && !s.company.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  document.getElementById('screener-count').innerHTML = `Showing <span>${filtered.length}</span> of ${allStocks.length} securities`;
+
+  let html = `<thead><tr>
+    <th>#</th><th>Ticker</th><th>Company</th><th>Sector</th>
+    <th class="r">Mkt Cap (B)</th><th class="r">Price</th><th class="r">P/E</th>
+    <th class="r">EPS</th><th class="r">Div Yield</th><th class="r">1Y Target</th>
+    <th class="r">CAGR</th><th>Risk</th><th>Rating</th><th>Category</th>
+  </tr></thead><tbody>`;
+  filtered.forEach((s,i) => {
+    const upside = ((s.one_y_target - s.price)/s.price*100).toFixed(0);
+    html += `<tr onclick="openModal('${s.ticker}')" style="cursor:pointer">
+      <td class="mono" style="color:var(--text3)">${i+1}</td>
+      <td class="ticker-cell">${s.ticker}</td>
+      <td>${s.company}</td>
+      <td><span class="legend-dot" style="background:${sectorColors[s.sector]||'#888'}"></span>${s.sector}</td>
+      <td class="r mono">${s.market_cap_pkr_b}</td>
+      <td class="r mono">${s.price.toLocaleString()}</td>
+      <td class="r mono">${fmtPE(s.p_e)}</td>
+      <td class="r mono">${s.eps > 0 ? fmt(s.eps,2) : '<span class="c-red">'+fmt(s.eps,2)+'</span>'}</td>
+      <td class="r mono ${s.div_yield_pct > 0 ? 'c-green' : ''}">${fmtYield(s.div_yield_pct)}</td>
+      <td class="r mono">${s.one_y_target.toLocaleString()} <span class="c-green" style="font-size:10px">(+${upside}%)</span></td>
+      <td class="r mono c-blue">${s.expected_cagr_pct}%</td>
+      <td><span class="risk ${riskClass(s.risk_grade)}">${s.risk_grade}</span></td>
+      <td><span class="rating ${ratingClass(s.rating)}">${s.rating}</span></td>
+      <td style="color:var(--text2);font-size:11px">${s.category}</td>
+    </tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById('screener-table').innerHTML = html;
+}
+
+function resetFilters() {
+  document.getElementById('f-sector').value = '';
+  document.getElementById('f-rating').value = '';
+  document.getElementById('f-category').value = '';
+  document.getElementById('f-risk').value = '';
+  document.getElementById('f-yield').value = '0';
+  document.getElementById('f-search').value = '';
+  applyFilters();
+}
+
+// ══════════════════════════════════════════
+// SECTORS
+// ══════════════════════════════════════════
+const sectorList = ['Banking','Oil & Gas','Fertilizers','Cement','Power','FMCG','Technology','Pharma'];
+
+function buildSectors() {
+  const tabs = document.getElementById('sector-tabs');
+  tabs.innerHTML = sectorList.map((s,i) => 
+    `<div class="stab ${i===0?'active':''}" onclick="showSector('${s}',this)">${s}</div>`
+  ).join('');
+  showSector('Banking', tabs.children[0]);
+}
+
+function showSector(sector, el) {
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+
+  const stocks = allStocks.filter(s => s.sector === sector);
+  const color = sectorColors[sector] || '#00d4aa';
+
+  // Stats
+  const totalCap = stocks.reduce((a,b)=>a+b.market_cap_pkr_b,0);
+  const avgPE = stocks.filter(s=>s.p_e).reduce((a,b)=>a+(b.p_e||0),0) / stocks.filter(s=>s.p_e).length;
+  const avgYield = stocks.reduce((a,b)=>a+b.div_yield_pct,0) / stocks.length;
+  const buys = stocks.filter(s=>['STRONG BUY','BUY'].includes(s.rating)).length;
+
+  let html = `<div class="grid-4" style="margin-bottom:16px;">
+    <div class="kpi-card"><div class="kpi-label">${sector} — Total Cap</div><div class="kpi-value" style="color:${color};font-size:22px">PKR ${totalCap}B</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg P/E</div><div class="kpi-value" style="font-size:22px">${avgPE?avgPE.toFixed(1)+'x':'—'}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Div Yield</div><div class="kpi-value" style="font-size:22px;color:var(--green)">${avgYield.toFixed(1)}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">BUY / STRONG BUY</div><div class="kpi-value" style="font-size:22px;color:var(--blue)">${buys} / ${stocks.length}</div></div>
+  </div>`;
+
+  // Company cards
+  html += `<div class="companies-grid">`;
+  stocks.forEach(s => {
+    const upside = ((s.one_y_target - s.price)/s.price*100).toFixed(0);
+    html += `<div class="company-card" onclick="openModal('${s.ticker}')">
+      <div class="cc-header">
+        <div>
+          <div class="cc-ticker">${s.ticker}</div>
+          <div class="cc-name">${s.company}</div>
+        </div>
+        <div style="text-align:right">
+          <span class="rating ${ratingClass(s.rating)}">${s.rating}</span>
+          <div class="cc-cap" style="margin-top:4px">PKR ${s.market_cap_pkr_b}B</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <span class="risk ${riskClass(s.risk_grade)}">${s.risk_grade}</span>
+        <span style="font-size:10px;color:var(--text3);padding:2px 6px;background:var(--bg3);border-radius:2px">${s.category}</span>
+      </div>
+      <div class="cc-stats">
+        <div><div class="cc-stat-lbl">Price</div><div class="cc-stat-val">${s.price.toLocaleString()}</div></div>
+        <div><div class="cc-stat-lbl">P/E</div><div class="cc-stat-val">${fmtPE(s.p_e)}</div></div>
+        <div><div class="cc-stat-lbl">Div Yield</div><div class="cc-stat-val ${s.div_yield_pct>5?'up':''}">${fmtYield(s.div_yield_pct)}</div></div>
+        <div><div class="cc-stat-lbl">EPS</div><div class="cc-stat-val ${s.eps<0?'dn':''}">${fmt(s.eps,2)}</div></div>
+        <div><div class="cc-stat-lbl">1Y Target</div><div class="cc-stat-val up">+${upside}%</div></div>
+        <div><div class="cc-stat-lbl">5Y CAGR</div><div class="cc-stat-val up">${s.expected_cagr_pct}%</div></div>
+      </div>
+      <div class="prog-bar" style="margin-top:10px"><div class="prog-fill" style="width:${Math.min(100,parseInt(upside))}%;background:${color}"></div></div>
+    </div>`;
+  });
+  html += '</div>';
+
+  document.getElementById('sector-content').innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// RISK MATRIX
+// ══════════════════════════════════════════
+function buildRiskMatrix() {
+  // Risk distribution chart
+  const grades = ['A','A-','B+','B','B-','B+','C+','C','C-','D'];
+  const gradeBuckets = {'A':0,'B':0,'C':0,'D':0};
+  allStocks.forEach(s => { const g = s.risk_grade[0]; if(gradeBuckets[g]!==undefined) gradeBuckets[g]++; });
+  
+  let distHtml = '';
+  const colors = {'A':'#00d4aa','B':'#58a6ff','C':'#f0b429','D':'#ff4757'};
+  Object.entries(gradeBuckets).forEach(([g,count]) => {
+    const pct = (count/allStocks.length*100).toFixed(0);
+    distHtml += `<div class="sector-row">
+      <div class="sector-name"><span class="risk risk-${g}">${g}</span> Grade</div>
+      <div class="sector-bar-wrap"><div class="sector-bar" style="width:${pct*2.5}%;background:${colors[g]}"></div></div>
+      <div class="sector-pct mono">${count} stocks</div>
+    </div>`;
+  });
+  document.getElementById('risk-dist-chart').innerHTML = distHtml;
+
+  // Risk by sector
+  let rsHtml = `<table class="data-table"><thead><tr><th>Sector</th><th class="r">A Grade</th><th class="r">B Grade</th><th class="r">C Grade</th><th class="r">D Grade</th></tr></thead><tbody>`;
+  sectorList.forEach(sec => {
+    const ss = allStocks.filter(s=>s.sector===sec);
+    const a = ss.filter(s=>s.risk_grade[0]==='A').length;
+    const b = ss.filter(s=>s.risk_grade[0]==='B').length;
+    const c = ss.filter(s=>s.risk_grade[0]==='C').length;
+    const d = ss.filter(s=>s.risk_grade[0]==='D').length;
+    rsHtml += `<tr><td><span class="legend-dot" style="background:${sectorColors[sec]}"></span>${sec}</td>
+      <td class="r mono c-green">${a||'—'}</td><td class="r mono c-blue">${b||'—'}</td>
+      <td class="r mono c-gold">${c||'—'}</td><td class="r mono c-red">${d||'—'}</td></tr>`;
+  });
+  rsHtml += '</tbody></table>';
+  document.getElementById('risk-sector-table').innerHTML = rsHtml;
+
+  // Full risk table
+  const sorted = [...allStocks].sort((a,b) => {
+    const order = {'A':1,'B':2,'C':3,'D':4};
+    return (order[a.risk_grade[0]]||5) - (order[b.risk_grade[0]]||5);
+  });
+  let rtHtml = `<thead><tr>
+    <th>Ticker</th><th>Company</th><th>Sector</th><th>Risk</th>
+    <th class="r">5Y CAGR</th><th class="r">Div Yield</th><th class="r">P/E</th>
+    <th>Category</th><th>Rating</th>
+  </tr></thead><tbody>`;
+  sorted.forEach(s => {
+    rtHtml += `<tr onclick="openModal('${s.ticker}')" style="cursor:pointer">
+      <td class="ticker-cell">${s.ticker}</td><td>${s.company}</td>
+      <td><span class="legend-dot" style="background:${sectorColors[s.sector]||'#888'}"></span>${s.sector}</td>
+      <td><span class="risk ${riskClass(s.risk_grade)}">${s.risk_grade}</span></td>
+      <td class="r mono c-blue">${s.expected_cagr_pct}%</td>
+      <td class="r mono ${s.div_yield_pct>0?'c-green':''}">${fmtYield(s.div_yield_pct)}</td>
+      <td class="r mono">${fmtPE(s.p_e)}</td>
+      <td style="font-size:11px;color:var(--text2)">${s.category}</td>
+      <td><span class="rating ${ratingClass(s.rating)}">${s.rating}</span></td>
+    </tr>`;
+  });
+  rtHtml += '</tbody>';
+  document.getElementById('risk-table').innerHTML = rtHtml;
+
+  // Visual Matrix (scatter grid)
+  buildVisualMatrix();
+}
+
+function buildVisualMatrix() {
+  const container = document.getElementById('risk-matrix-container');
+  // 4 risk bands x 4 CAGR bands
+  const riskOrder = {'A':0,'B':1,'C':2,'D':3};
+  const cagrBands = ['>20%','15-20%','10-15%','<10%'];
+
+  function cagrBand(c) {
+    if(c>=20) return 0;
+    if(c>=15) return 1;
+    if(c>=10) return 2;
+    return 3;
+  }
+
+  // Build cells
+  const cells = Array.from({length:4},()=>Array.from({length:4},()=>[]));
+  allStocks.forEach(s => {
+    const r = riskOrder[s.risk_grade[0]];
+    const g = cagrBand(s.expected_cagr_pct);
+    if(r!==undefined && g!==undefined) cells[g][r].push(s);
+  });
+
+  // Zone colors
+  const zoneColors = [
+    ['green','green','yellow','yellow'],
+    ['green','yellow','yellow','red'],
+    ['yellow','yellow','red','red'],
+    ['yellow','red','red','red'],
+  ];
+
+  let svg = `<svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:320px">
+    <defs>
+      <style>
+        .cell-bg-green { fill: rgba(0,212,170,0.04); }
+        .cell-bg-yellow { fill: rgba(240,180,41,0.05); }
+        .cell-bg-red { fill: rgba(255,71,87,0.04); }
+        .cell-border { stroke: #1e2d3d; stroke-width:1; fill:none; }
+        .axis-txt { fill:#6e7681; font-family:'IBM Plex Mono',monospace; font-size:10px; }
+        .ticker-txt { fill:#00d4aa; font-family:'IBM Plex Mono',monospace; font-size:8px; font-weight:600; cursor:pointer; }
+        .ticker-bg { fill:#0d1117; rx:2; }
+      </style>
+    </defs>`;
+
+  const xLabels = ['A (Low)','B (Med)','C (High)','D (VHigh)'];
+  const colW = 110, rowH = 70, offX = 70, offY = 10;
+
+  // Y axis labels
+  cagrBands.forEach((l,i) => {
+    svg += `<text x="${offX-6}" y="${offY + i*rowH + rowH/2 + 4}" class="axis-txt" text-anchor="end">${l}</text>`;
+  });
+  // X axis labels
+  xLabels.forEach((l,i) => {
+    svg += `<text x="${offX + i*colW + colW/2}" y="${offY + 4*rowH + 18}" class="axis-txt" text-anchor="middle">${l}</text>`;
+  });
+  // Y axis title
+  svg += `<text x="12" y="170" class="axis-txt" text-anchor="middle" transform="rotate(-90,12,170)">5Y CAGR</text>`;
+  svg += `<text x="${offX + 2*colW}" y="${offY + 4*rowH + 34}" class="axis-txt" text-anchor="middle">Risk Grade →</text>`;
+
+  // Cells
+  cells.forEach((row,ri) => {
+    row.forEach((stocks,ci) => {
+      const x = offX + ci*colW, y = offY + ri*rowH;
+      const zone = zoneColors[ri][ci];
+      svg += `<rect x="${x+1}" y="${y+1}" width="${colW-2}" height="${rowH-2}" class="cell-bg-${zone}"/>`;
+      svg += `<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" class="cell-border"/>`;
+      
+      // Place tickers
+      const maxShow = 4;
+      stocks.slice(0,maxShow).forEach((s,si) => {
+        const tx = x + 6 + (si%2)*50;
+        const ty = y + 16 + Math.floor(si/2)*24;
+        const w = s.ticker.length * 6 + 8;
+        svg += `<rect x="${tx-2}" y="${ty-11}" width="${w}" height="14" rx="2" fill="#0d1117" stroke="#253347" stroke-width="1"/>`;
+        svg += `<text x="${tx+2}" y="${ty-1}" class="ticker-txt">${s.ticker}</text>`;
+      });
+      if(stocks.length > maxShow) {
+        svg += `<text x="${x+colW-6}" y="${y+rowH-6}" class="axis-txt" text-anchor="end">+${stocks.length-maxShow}</text>`;
+      }
+    });
+  });
+
+  svg += '</svg>';
+  container.innerHTML = svg;
+}
+
+// ══════════════════════════════════════════
+// PORTFOLIO
+// ══════════════════════════════════════════
+function buildModelPortfolios() {
+  const models = [
+    {name:'Conservative',cagr:'10.5%',vol:'Low–Medium',for:'Retirees / capital preservation',holdings:['MCB','OGDC','PAKT','GLAXO'],color:'#00d4aa'},
+    {name:'Dividend Income',cagr:'10.5%',vol:'Medium',for:'Income seekers',holdings:['NBP','HUBC','FFC','MCB'],color:'#58a6ff'},
+    {name:'Growth',cagr:'16–18%',vol:'High',for:'Wealth building',holdings:['SYS','MEBL','MARI','FATIMA'],color:'#f0b429'},
+  ];
+  let html = '';
+  models.forEach(m => {
+    const holdData = m.holdings.map(t => allStocks.find(s=>s.ticker===t)).filter(Boolean);
+    const avgYield = holdData.reduce((a,s)=>a+s.div_yield_pct,0)/holdData.length;
+    html += `<div class="card" style="border-color:${m.color}22;background:var(--bg2)">
+      <div class="card-header">
+        <div class="card-title" style="color:${m.color}">${m.name.toUpperCase()}</div>
+        <div class="card-badge" style="background:${m.color}18;color:${m.color};border:1px solid ${m.color}40">CAGR ${m.cagr}</div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px;">Best for: ${m.for}</div>
+      <div style="display:flex;gap:16px;margin-bottom:14px;">
+        <div><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Volatility</div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--text)">${m.vol}</div></div>
+        <div><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em">Avg Yield</div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--green)">${avgYield.toFixed(1)}%</div></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${holdData.map(s=>`<div onclick="openModal('${s.ticker}')" style="cursor:pointer;background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:6px 10px;font-family:var(--font-mono);font-size:11px;color:${m.color}">${s.ticker}<div style="font-size:9px;color:var(--text3)">${s.sector}</div></div>`).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('model-portfolios').innerHTML = html;
+}
+
+function updatePBTickers() {
+  const sector = document.getElementById('pb-sector').value;
+  const sel = document.getElementById('pb-ticker');
+  if (!sector) { sel.innerHTML = '<option value="">-- Select Stock --</option>'; return; }
+  const stocks = allStocks.filter(s=>s.sector===sector);
+  sel.innerHTML = '<option value="">-- Select Stock --</option>' + stocks.map(s=>`<option value="${s.ticker}">${s.ticker} — ${s.company}</option>`).join('');
+}
+
+function addToPortfolio() {
+  const ticker = document.getElementById('pb-ticker').value;
+  const weight = parseFloat(document.getElementById('pb-weight').value) || 10;
+  if (!ticker) return;
+  const stock = allStocks.find(s=>s.ticker===ticker);
+  if (!stock) return;
+  if (portfolio.find(p=>p.ticker===ticker)) { alert('Already in portfolio'); return; }
+  portfolio.push({...stock, weight});
+  renderPortfolio();
+}
+
+function removeFromPortfolio(ticker) {
+  portfolio = portfolio.filter(p=>p.ticker!==ticker);
+  renderPortfolio();
+}
+
+function renderPortfolio() {
+  const totalW = portfolio.reduce((a,b)=>a+b.weight,0);
+  const container = document.getElementById('portfolio-holdings');
+
+  if (portfolio.length === 0) {
+    container.innerHTML = '<div style="color:var(--text3);font-size:12px;text-align:center;padding:24px;">No holdings added yet.</div>';
+    updateDonut([]);
+    return;
+  }
+
+  let html = '<div class="portfolio-holdings">';
+  portfolio.forEach(h => {
+    const pct = (h.weight/totalW*100).toFixed(1);
+    html += `<div class="holding-row">
+      <div class="holding-ticker">${h.ticker}</div>
+      <div class="holding-name">${h.company}<br><span style="font-size:10px;color:var(--text3)">${h.sector}</span></div>
+      <div style="flex:1;text-align:right">
+        <span class="rating ${ratingClass(h.rating)}" style="font-size:9px">${h.rating}</span>
+      </div>
+      <div class="holding-weight">${pct}%</div>
+      <div class="holding-remove" onclick="removeFromPortfolio('${h.ticker}')">×</div>
+    </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+
+  // Update stats
+  const avgCagr = (portfolio.reduce((a,b)=>a+b.expected_cagr_pct*b.weight,0)/totalW).toFixed(1);
+  const avgYield = (portfolio.reduce((a,b)=>a+b.div_yield_pct*b.weight,0)/totalW).toFixed(1);
+  const validPE = portfolio.filter(p=>p.p_e);
+  const avgPE = validPE.length ? (validPE.reduce((a,b)=>a+b.p_e*b.weight,0)/validPE.reduce((a,b)=>a+b.weight,0)).toFixed(1) : null;
+
+  document.getElementById('ps-cagr').textContent = avgCagr + '%';
+  document.getElementById('ps-yield').textContent = avgYield + '%';
+  document.getElementById('ps-pe').textContent = avgPE ? avgPE + 'x' : '—';
+  document.getElementById('ps-count').textContent = portfolio.length;
+
+  updateDonut(portfolio.map((h,i) => ({
+    label: h.ticker, pct: h.weight/totalW*100, color: donutColors[i%donutColors.length]
+  })));
+}
+
+function updateDonut(segments) {
+  const totalAllocated = portfolio.reduce((a,b)=>a+b.weight,0);
+  const normalTotal = Math.min(totalAllocated, 100);
+  document.getElementById('donut-pct').textContent = Math.round(normalTotal) + '%';
+
+  const circumference = 2 * Math.PI * 60;
+  let offset = 0;
+  const arc = document.getElementById('donut-arc');
+
+  // Remove old arcs
+  const svg = arc.parentElement;
+  svg.querySelectorAll('.dyn-arc').forEach(e=>e.remove());
+
+  if (segments.length === 0) {
+    arc.setAttribute('stroke-dasharray', '0 ' + circumference);
+    document.getElementById('donut-legend').innerHTML = '';
+    return;
+  }
+
+  arc.style.display = 'none';
+  let legendHtml = '';
+  segments.forEach((seg,i) => {
+    const dashLen = (seg.pct/100) * circumference;
+    const el = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    el.setAttribute('cx','80'); el.setAttribute('cy','80'); el.setAttribute('r','60');
+    el.setAttribute('fill','none'); el.setAttribute('stroke',seg.color); el.setAttribute('stroke-width','20');
+    el.setAttribute('stroke-dasharray', dashLen + ' ' + (circumference - dashLen));
+    el.setAttribute('stroke-dashoffset', -offset);
+    el.classList.add('dyn-arc');
+    svg.appendChild(el);
+    offset += dashLen;
+    legendHtml += `<div class="legend-row"><span class="legend-dot" style="background:${seg.color}"></span>${seg.label}<span>${seg.pct.toFixed(1)}%</span></div>`;
+  });
+  document.getElementById('donut-legend').innerHTML = legendHtml;
+}
+
+// ══════════════════════════════════════════
+// MACRO
+// ══════════════════════════════════════════
+function buildMacro() {
+  const indicators = [
+    {name:'SBP Policy Rate',value:'~12%',trend:'Easing ↓',impact:'Positive for equities',risk:'Medium',tc:'c-green',ic:'c-green'},
+    {name:'Inflation (CPI)',value:'Moderating',trend:'Declining ↓',impact:'Positive for real returns',risk:'Medium',tc:'c-green',ic:'c-green'},
+    {name:'PKR/USD',value:'~280-290',trend:'Depreciating ↓',impact:'Negative for importers',risk:'High',tc:'c-red',ic:'c-red'},
+    {name:'IMF Program',value:'Ongoing',trend:'Stabilizing →',impact:'Positive for confidence',risk:'Medium',tc:'c-gold',ic:'c-green'},
+    {name:'Foreign Reserves',value:'Stabilized',trend:'Fragile →',impact:'Neutral / Watch',risk:'High',tc:'c-gold',ic:'c-gold'},
+  ];
+
+  let html = '';
+  indicators.forEach(ind => {
+    const rClass = ind.risk==='High'?'badge-red':ind.risk==='Medium'?'badge-gold':'badge-green';
+    html += `<div class="macro-row">
+      <div class="macro-indicator"><strong>${ind.name}</strong></div>
+      <div class="macro-value ${ind.ic}">${ind.value}</div>
+      <div class="macro-trend ${ind.tc}">${ind.trend}</div>
+      <div class="macro-impact">${ind.impact}</div>
+      <span class="card-badge ${rClass}">${ind.risk}</span>
+    </div>`;
+  });
+  document.getElementById('macro-indicators').innerHTML = html;
+
+  // Benchmark comparison
+  const benchmarks = [
+    {label:'PSX P/E',psx:'9.5x',em:'12.0x',diff:'-22%',good:true},
+    {label:'Dividend Yield',psx:'6.5%',em:'3.5%',diff:'+86%',good:true},
+    {label:'Foreign Ownership',psx:'~15%',em:'25-40%',diff:'Low',good:false},
+    {label:'Market Cap/GDP',psx:'~15%',em:'40-80%',diff:'Underpenetrated',good:true},
+    {label:'Policy Rate',psx:'~12%',em:'3-8%',diff:'High real rates',good:false},
+  ];
+  let bHtml = `<table class="data-table"><thead><tr><th>Metric</th><th class="r">PSX</th><th class="r">EM Avg</th><th class="r">Differential</th></tr></thead><tbody>`;
+  benchmarks.forEach(b => {
+    bHtml += `<tr><td>${b.label}</td><td class="r mono fw6" style="color:var(--accent)">${b.psx}</td>
+      <td class="r mono" style="color:var(--text2)">${b.em}</td>
+      <td class="r mono ${b.good?'c-green':'c-red'}">${b.diff}</td></tr>`;
+  });
+  bHtml += '</tbody></table>';
+  document.getElementById('benchmark-comparison').innerHTML = bHtml;
+
+  // Macro risks
+  const risks = [
+    {title:'PKR Depreciation',level:'HIGH',desc:'Ongoing currency pressure due to trade deficit and external debt servicing. Import-heavy sectors face margin compression.',color:'var(--red)'},
+    {title:'Circular Debt',level:'VERY HIGH',desc:'Power sector owed Rs.2.5T+ in arrears. IPPs face liquidity risk; dividend sustainability threatened.',color:'var(--red)'},
+    {title:'Gas Supply Shortage',level:'HIGH',desc:'Domestic gas depletion impacts fertilizer production capacity and petrochemical margins.',color:'var(--red)'},
+    {title:'IMF Conditionality',level:'MEDIUM',desc:'Fiscal consolidation requirements may limit government spending, impacting infrastructure-linked sectors.',color:'var(--gold)'},
+    {title:'Political Stability',level:'MEDIUM',desc:'Governance transitions and policy continuity remain a risk factor for long-horizon investments.',color:'var(--gold)'},
+    {title:'Global Commodity Prices',level:'MEDIUM',desc:'Oil price volatility directly impacts E&P sector earnings and fertilizer input costs.',color:'var(--gold)'},
+  ];
+  let rHtml = '';
+  risks.forEach(r => {
+    rHtml += `<div class="card" style="border-left:3px solid ${r.color}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--white)">${r.title}</div>
+        <span class="card-badge" style="background:${r.color}18;color:${r.color};border:1px solid ${r.color}40">${r.level}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text2);line-height:1.6">${r.desc}</div>
+    </div>`;
+  });
+  document.getElementById('macro-risks').innerHTML = rHtml;
+}
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function openModal(ticker) {
+  const s = allStocks.find(x=>x.ticker===ticker);
+  if (!s) return;
+  const upside1y = ((s.one_y_target - s.price)/s.price*100).toFixed(1);
+  const upside5y = ((s.five_y_target - s.price)/s.price*100).toFixed(1);
+
+  let html = `
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+      <div>
+        <div class="modal-ticker">${s.ticker}</div>
+        <div class="modal-name">${s.company} · <span style="color:${sectorColors[s.sector]||'#888'}">${s.sector}</span></div>
+      </div>
+      <div style="text-align:right">
+        <span class="rating ${ratingClass(s.rating)}" style="font-size:11px;padding:4px 12px">${s.rating}</span>
+        <div style="margin-top:6px"><span class="risk ${riskClass(s.risk_grade)}" style="font-size:11px">${s.risk_grade} Risk</span></div>
+      </div>
+    </div>
+
+    <div class="modal-grid">
+      <div>
+        <div class="modal-section-title">Valuation & Price</div>
+        <div class="modal-kv"><span class="modal-kv-key">Current Price</span><span class="modal-kv-val">PKR ${s.price.toLocaleString()}</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">P/E Ratio</span><span class="modal-kv-val">${fmtPE(s.p_e)}</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">EPS (FY25)</span><span class="modal-kv-val" style="color:${s.eps<0?'var(--red)':'var(--text)'}">${fmt(s.eps,2)}</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">Dividend Yield</span><span class="modal-kv-val" style="color:var(--green)">${fmtYield(s.div_yield_pct)}</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">Market Cap</span><span class="modal-kv-val">PKR ${s.market_cap_pkr_b}B</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">Category</span><span class="modal-kv-val">${s.category}</span></div>
+      </div>
+      <div>
+        <div class="modal-section-title">Financials (FY25E)</div>
+        <div class="modal-kv"><span class="modal-kv-key">Revenue</span><span class="modal-kv-val">PKR ${s.revenue_fy25_pkr_b}B</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">PAT</span><span class="modal-kv-val" style="color:${s.pat_fy25_pkr_b<0?'var(--red)':'var(--text)'}">PKR ${s.pat_fy25_pkr_b}B</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">Net Margin</span><span class="modal-kv-val" style="color:${s.net_margin_pct<0?'var(--red)':'var(--text)'}">${fmt(s.net_margin_pct,1)}%</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">5Y CAGR Est.</span><span class="modal-kv-val" style="color:var(--blue)">${s.expected_cagr_pct}%</span></div>
+        <div class="modal-kv"><span class="modal-kv-key">Sector Rank</span><span class="modal-kv-val">#${s.sector_rank} in ${s.sector}</span></div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">Price Targets</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div style="background:var(--bg3);border-radius:3px;padding:12px;">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:4px">1-YEAR TARGET</div>
+          <div style="font-family:var(--font-mono);font-size:20px;color:var(--white)">PKR ${s.one_y_target.toLocaleString()}</div>
+          <div style="font-family:var(--font-mono);font-size:13px;color:var(--green)">+${upside1y}% upside</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:3px;padding:12px;">
+          <div style="font-size:10px;color:var(--text3);margin-bottom:4px">5-YEAR TARGET</div>
+          <div style="font-family:var(--font-mono);font-size:20px;color:var(--white)">PKR ${s.five_y_target.toLocaleString()}</div>
+          <div style="font-family:var(--font-mono);font-size:13px;color:var(--blue)">+${upside5y}% total / ${s.expected_cagr_pct}% CAGR</div>
+        </div>
+      </div>
+      <div class="target-meter">
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--text3);margin-bottom:4px">
+          <span>Current: PKR ${s.price.toLocaleString()}</span>
+          <span>1Y Target: PKR ${s.one_y_target.toLocaleString()}</span>
+        </div>
+        <div class="tm-track">
+          <div class="tm-fill" style="width:${Math.min(95,100/(1+s.one_y_target/s.price))}%"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+buildOverview();
+applyFilters();
+buildSectors();
+buildRiskMatrix();
+buildModelPortfolios();
+buildMacro();
+
+</script>
+</body>
+</html>
